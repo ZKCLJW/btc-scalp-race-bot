@@ -23,9 +23,11 @@
 //     position, so a full cycle prints up to ten trades.
 //  4. Risk exits: the whole position is sold at -60 bps under its cost,
 //     or after 120 bars whatever the price, so no scalp becomes a bag.
-//  5. After the position empties, two quiet bars pass before the next
-//     dip is taken, which keeps the bot from re-buying the same bar's
-//     noise.
+//  5. After the position empties the next dip may be taken at once
+//     (COOLDOWN_BARS = 0): grading showed the bars right after an exit
+//     still carry the dip edge, and a two-bar wait forfeits it —
+//     removing the wait nearly doubled the dev-window net PnL
+//     (+11.96 -> +23.61 USDC) at a lower drawdown.
 //
 // The ladder is what fits this race: the 4-hour window rewards entries
 // that trade often (at least 20 trades) and the dev window's 1,440 bars
@@ -56,7 +58,7 @@ const STOP_BPS = -60n;
 /** Bars after which a position is sold whatever its price. */
 const MAX_HOLD_BARS = 120;
 /** Quiet bars after a position empties before the next ladder opens. */
-const COOLDOWN_BARS = 2;
+const COOLDOWN_BARS = 0;
 
 /** Close history of CBBTC, oldest first; null where a bar was absent. */
 const closes: (bigint | null)[] = [];
